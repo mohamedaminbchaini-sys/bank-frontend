@@ -1,0 +1,15 @@
+<td [ngClass]="ligneClasse">
+  <a class="account-link" [routerLink]="['/comptes', compte.id]">{{ compte.numero }}</a>
+</td>
+<td [ngClass]="ligneClasse">{{ compte.client?.prenom }} {{ compte.client?.nom }}<span class="muted-cell">{{ compte.client?.email }}</span></td>
+<td [ngClass]="ligneClasse"><span class="type-tag">{{ compte.type | uppercase }}</span></td>
+<td [ngClass]="ligneClasse" [ngStyle]="{ color: compte.solde < 0 ? '#c66556' : null }" class="amount-cell">{{ compte.solde | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}</td>
+<td [ngClass]="ligneClasse"><span class="status-pill" [ngClass]="compte.statut === 'BLOQUE' ? 'status-blocked' : 'status-active'">{{ compte.statut | statutLabel }}</span></td>
+<td [ngClass]="ligneClasse">{{ compte.agence?.nom || '—' }}</td>
+<td [ngClass]="ligneClasse">
+  <div class="row-actions">
+    <a class="text-action" [routerLink]="['/comptes', compte.id]">Détails</a>
+    <a class="text-action" [routerLink]="['/comptes', compte.id, 'modifier']">Modifier</a>
+    <button class="text-action danger-action" type="button" (click)="demanderSuppression()" [disabled]="compte.id === undefined">Supprimer</button>
+  </div>
+</td>

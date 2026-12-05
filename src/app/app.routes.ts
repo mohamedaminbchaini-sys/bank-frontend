@@ -1,3 +1,40 @@
 import { Routes } from '@angular/router';
+import { AgenceForm } from './components/agence-form/agence-form';
+import { AgenceList } from './components/agence-list/agence-list';
+import { CarteBancaireForm } from './components/carte-bancaire-form/carte-bancaire-form';
+import { CarteBancaireList } from './components/carte-bancaire-list/carte-bancaire-list';
+import { ClientForm } from './components/client-form/client-form';
+import { ClientListComponent } from './components/client-list/client-list';
+import { CompteDetails } from './components/compte-details/compte-details';
+import { CompteForm } from './components/compte-form/compte-form';
+import { CompteList } from './components/compte-list/compte-list';
+import { EmployeForm } from './components/employe-form/employe-form';
+import { EmployeList } from './components/employe-list/employe-list';
+import { PretForm } from './components/pret-form/pret-form';
+import { PretList } from './components/pret-list/pret-list';
+import { TransactionList } from './components/transaction-list/transaction-list';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', redirectTo: 'comptes', pathMatch: 'full' },
+  { path: 'comptes', component: CompteList },
+  { path: 'comptes/nouveau', component: CompteForm },
+  { path: 'comptes/:id/modifier', component: CompteForm },
+  { path: 'comptes/:id', component: CompteDetails },
+  { path: 'agences', component: AgenceList },
+  { path: 'agences/nouveau', component: AgenceForm },
+  { path: 'agences/:id/modifier', component: AgenceForm },
+  { path: 'clients', component: ClientListComponent },
+  { path: 'clients/nouveau', component: ClientForm },
+  { path: 'clients/:id/modifier', component: ClientForm },
+  { path: 'employes', component: EmployeList },
+  { path: 'employes/nouveau', component: EmployeForm },
+  { path: 'employes/:id/modifier', component: EmployeForm },
+  { path: 'transactions', component: TransactionList },
+  { path: 'cartes', component: CarteBancaireList },
+  { path: 'cartes/nouveau', component: CarteBancaireForm },
+  { path: 'cartes/:id/modifier', component: CarteBancaireForm },
+  { path: 'prets', component: PretList },
+  { path: 'prets/nouveau', component: PretForm },
+  { path: 'prets/:id/modifier', component: PretForm },
+  { path: '**', redirectTo: 'comptes' },
+];

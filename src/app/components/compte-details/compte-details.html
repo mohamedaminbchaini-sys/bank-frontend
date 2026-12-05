@@ -1,0 +1,68 @@
+<a class="back-link" routerLink="/comptes">← Retour aux comptes</a>
+@if (loading()) {
+  <div class="panel empty-state">Chargement des informations…</div>
+} @else if (erreur() && !compte()) {
+  <section class="panel not-found"><span class="not-found-mark">!</span><h1>{{ erreur() }}</h1><p>Vérifiez l’adresse ou retournez à la liste des comptes.</p><a class="button button-primary" routerLink="/comptes">Voir les comptes</a></section>
+} @else if (compte(); as compte) {
+  <section class="page-heading detail-heading">
+    <div><p class="eyebrow">FICHE DU COMPTE</p><h1>{{ compte.numero }}</h1><p class="subtitle">Détails et historique des opérations.</p></div>
+    <a class="button button-primary" [routerLink]="['/comptes', compte.id, 'modifier']">Modifier le compte</a>
+  </section>
+  <div class="detail-grid">
+    <section class="panel detail-card">
+      <div class="panel-heading"><div><h2>Informations générales</h2><p>Caractéristiques du compte bancaire</p></div><span class="status-pill" [class.status-blocked]="compte.statut === 'BLOQUE'" [class.status-active]="compte.statut === 'ACTIF'">{{ compte.statut | statutLabel }}</span></div>
+      <dl class="detail-list">
+        <div><dt>Numéro</dt><dd>{{ compte.numero }}</dd></div>
+        <div><dt>Type de compte</dt><dd>{{ compte.type | uppercase }}</dd></div>
+        <div><dt>Solde disponible</dt><dd class="detail-balance" [ngStyle]="{ color: compte.solde < 0 ? '#c66556' : null }">{{ compte.solde | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}</dd></div>
+        <div><dt>Statut</dt><dd>{{ compte.statut | statutLabel }}</dd></div>
+      </dl>
+    </section>
+    <section class="panel detail-card">
+      <div class="panel-heading"><div><h2>Client et agence</h2><p>Coordonnées associées au compte</p></div></div>
+      <dl class="detail-list">
+        <div><dt>Client</dt><dd>{{ compte.client?.prenom }} {{ compte.client?.nom }}<span class="muted-cell">{{ compte.client?.email || 'Aucun client associé' }}</span></dd></div>
+        <div><dt>Agence</dt><dd>{{ compte.agence?.nom || 'Aucune agence associée' }}<span class="muted-cell">{{ compte.agence?.adresse }}</span></dd></div>
+        @if (compte.agence?.telephone) { <div><dt>Téléphone de l’agence</dt><dd>{{ compte.agence?.telephone }}</dd></div> }
+      </dl>
+    </section>
+  </div>
+
+  @if (erreurOperation()) { <p class="alert alert-error" role="alert">{{ erreurOperation() }}</p> }
+  @if (succesOperation()) { <p class="alert alert-success" role="status">{{ succesOperation() }}</p> }
+  <section class="operation-grid">
+    <form class="panel operation-card" #depotForm="ngForm" (ngSubmit)="effectuerOperation('depot')">
+      <div class="panel-heading"><div><h2>Effectuer un dépôt</h2><p>Créditer le compte</p></div></div>
+      <label class="field"><span>Montant (€)</span><input name="montantDepot" type="number" [(ngModel)]="montantDepot" required min="0.01" step="0.01"></label>
+      <button class="button button-primary" type="submit" [disabled]="depotForm.invalid || savingOperation()">Déposer</button>
+    </form>
+    <form class="panel operation-card" #retraitForm="ngForm" (ngSubmit)="effectuerOperation('retrait')">
+      <div class="panel-heading"><div><h2>Effectuer un retrait</h2><p>Débiter le compte</p></div></div>
+      <label class="field"><span>Montant (€)</span><input name="montantRetrait" type="number" [(ngModel)]="montantRetrait" required min="0.01" step="0.01"></label>
+      <button class="button button-primary" type="submit" [disabled]="retraitForm.invalid || savingOperation()">Retirer</button>
+    </form>
+    <form class="panel operation-card" #virementForm="ngForm" (ngSubmit)="effectuerOperation('virement')">
+      <div class="panel-heading"><div><h2>Effectuer un virement</h2><p>Transférer vers un autre compte</p></div></div>
+      <label class="field"><span>Compte destinataire</span><select name="destination" [(ngModel)]="destinationCompte" [compareWith]="compareComptes" required><option [ngValue]="null">Choisir un compte</option>@for (autreCompte of autresComptes(); track autreCompte.id) { <option [ngValue]="autreCompte">{{ autreCompte.numero }}</option> }</select></label>
+      <label class="field"><span>Montant (€)</span><input name="montantVirement" type="number" [(ngModel)]="montantVirement" required min="0.01" step="0.01"></label>
+      <button class="button button-primary" type="submit" [disabled]="virementForm.invalid || savingOperation()">Virer</button>
+    </form>
+  </section>
+
+  <section class="panel history-panel">
+    <div class="panel-heading"><div><h2>Historique des opérations</h2><p>Transactions enregistrées sur ce compte</p></div><span class="count-pill">{{ transactions().length }} opérations</span></div>
+    @if (erreurTransactions()) { <p class="alert alert-error" role="alert">{{ erreurTransactions() }}</p> }
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Opération</th><th>Date</th><th>Montant</th></tr></thead>
+        <tbody>
+          @for (transaction of transactions(); track transaction.id ?? $index) {
+            <tr><td>{{ transaction.type | uppercase }}</td><td>{{ transaction.date | date:'dd/MM/yyyy HH:mm':'':'fr-FR' }}</td><td>{{ transaction.montant | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}</td></tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="3">Aucune opération enregistrée.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

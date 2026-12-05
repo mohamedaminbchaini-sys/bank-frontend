@@ -1,0 +1,22 @@
+<section class="page-heading">
+  <div><p class="eyebrow">ACTIVITÉ BANCAIRE</p><h1>Transactions</h1><p class="subtitle">Historique des opérations enregistrées.</p></div>
+</section>
+<div class="summary-strip"><span class="summary-icon">T</span><div><strong>{{ loading() ? '—' : transactions().length }}</strong><span> transactions</span></div></div>
+@if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+<section class="panel">
+  <div class="panel-heading"><div><h2>Journal des opérations</h2><p>Consultation en lecture seule</p></div><span class="count-pill">{{ loading() ? 'Chargement…' : transactions().length + ' opérations' }}</span></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Type</th><th>Compte source</th><th>Compte destinataire</th><th>Date</th><th>Montant</th></tr></thead>
+    <tbody>
+      @if (loading()) {
+        <tr><td class="empty-state" colspan="5">Chargement des transactions…</td></tr>
+      } @else {
+        @for (transaction of transactions(); track transaction.id ?? $index) {
+          <tr><td><span class="type-tag">{{ transaction.type | uppercase }}</span></td><td>{{ transaction.compteSource?.numero || '—' }}</td><td>{{ transaction.compteDestination?.numero || '—' }}</td><td>{{ transaction.date | date:'dd/MM/yyyy HH:mm':'':'fr-FR' }}</td><td>{{ transaction.montant | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}</td></tr>
+        } @empty {
+          <tr><td class="empty-state" colspan="5">Aucune transaction enregistrée.</td></tr>
+        }
+      }
+    </tbody>
+  </table></div>
+</section>

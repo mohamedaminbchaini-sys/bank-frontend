@@ -1,0 +1,26 @@
+<section class="page-heading">
+  <div><p class="eyebrow">ÉQUIPE BANCAIRE</p><h1>Employés</h1><p class="subtitle">Gérez les membres du personnel et leur agence.</p></div>
+  <a class="button button-primary" routerLink="/employes/nouveau">+ Nouvel employé</a>
+</section>
+<div class="summary-strip"><span class="summary-icon">E</span><div><strong>{{ loading() ? '—' : employes().length }}</strong><span> {{ employes().length === 1 ? 'employé enregistré' : 'employés enregistrés' }}</span></div></div>
+@if (succes()) { <p class="alert alert-success" role="status">{{ succes() }}</p> }
+@if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+<section class="panel">
+  <div class="panel-heading"><div><h2>Équipe</h2><p>Employés rattachés aux agences</p></div><span class="count-pill">{{ loading() ? 'Chargement…' : employes().length + (employes().length === 1 ? ' employé' : ' employés') }}</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Nom</th><th>Adresse e-mail</th><th>Poste</th><th>Agence</th><th>Actions</th></tr></thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td class="empty-state" colspan="5">Chargement des employés…</td></tr>
+        } @else {
+          @for (employe of employes(); track employe.id ?? employe.email) {
+            <tr><td><strong>{{ employe.nom }}</strong></td><td>{{ employe.email }}</td><td>{{ employe.poste }}</td><td>{{ employe.agence?.nom || '—' }}</td><td><div class="row-actions"><a class="text-action" [routerLink]="['/employes', employe.id, 'modifier']">Modifier</a><button class="text-action danger-action" type="button" (click)="supprimer(employe.id)" [disabled]="employe.id === undefined">Supprimer</button></div></td></tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="5">Aucun employé disponible.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

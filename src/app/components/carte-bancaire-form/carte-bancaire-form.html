@@ -1,0 +1,19 @@
+<section class="form-page">
+  <a class="back-link" routerLink="/cartes">← Retour aux cartes</a>
+  <div class="page-heading form-heading"><div><p class="eyebrow">MOYENS DE PAIEMENT</p><h1>{{ isEdit ? 'Modifier la carte' : 'Nouvelle carte' }}</h1><p class="subtitle">Associez une carte bancaire à un compte.</p></div></div>
+  @if (loading()) {
+    <div class="panel empty-state">Chargement de la carte…</div>
+  } @else {
+    @if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+    <form class="panel form-panel" #formCarte="ngForm" (ngSubmit)="enregistrer()">
+      <div class="panel-heading"><div><h2>Informations de la carte</h2><p>Le numéro doit contenir 16 chiffres.</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>Numéro de carte *</span><input name="numero" [(ngModel)]="carte.numero" required minlength="16" maxlength="16" pattern="^[0-9]{16}$" #numero="ngModel" placeholder="16 chiffres">@if (numero.invalid && numero.touched) { <small class="field-error">Saisissez exactement 16 chiffres.</small> }</label>
+        <label class="field"><span>Date d’expiration *</span><input name="expiration" type="date" [(ngModel)]="carte.expiration" [min]="minExpiration" required #expiration="ngModel">@if (expiration.invalid && expiration.touched) { <small class="field-error">La date d’expiration doit être dans le futur.</small> }</label>
+        <label class="field"><span>Statut *</span><select name="statut" [(ngModel)]="carte.statut" required>@for (statut of statuts; track statut) { <option [ngValue]="statut">{{ statut }}</option> }</select></label>
+        <label class="field"><span>Compte associé</span><select name="compte" [(ngModel)]="carte.compte" [compareWith]="compareComptes"><option [ngValue]="null">Aucun compte</option>@for (compte of comptes(); track compte.id) { <option [ngValue]="compte">{{ compte.numero }}</option> }</select></label>
+      </div>
+      <div class="form-actions"><a class="button button-quiet" routerLink="/cartes">Annuler</a><button class="button button-primary" type="submit" [disabled]="formCarte.invalid || saving()">{{ saving() ? 'Enregistrement…' : (isEdit ? 'Enregistrer' : 'Créer la carte') }}</button></div>
+    </form>
+  }
+</section>

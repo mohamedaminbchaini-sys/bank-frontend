@@ -1,0 +1,48 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">VOTRE ESPACE BANCAIRE</p>
+    <h1>Comptes bancaires</h1>
+    <p class="subtitle">Consultez et gérez les comptes de vos clients.</p>
+  </div>
+  <a class="button button-primary" routerLink="/comptes/nouveau">+ Nouveau compte</a>
+</section>
+
+<div class="summary-strip">
+  <span class="summary-icon">€</span>
+  <div>
+    <strong>{{ loading() ? '—' : comptes().length }}</strong>
+    <span>{{ loading() ? ' Chargement des comptes…' : comptes().length === 1 ? ' compte enregistré' : ' comptes enregistrés' }}</span>
+  </div>
+</div>
+@if (succes()) { <p class="alert alert-success" role="status">{{ succes() }}</p> }
+@if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+
+<section class="panel">
+  <div class="panel-heading">
+    <div><h2>Vue d’ensemble</h2><p>Liste des comptes gérés par l’établissement</p></div>
+    <span class="count-pill">{{ loading() ? 'Chargement…' : comptes().length + ' comptes' }}</span>
+  </div>
+  <form class="filter-bar" (ngSubmit)="filtrerParSolde()">
+    <label class="filter-field"><span>Solde supérieur à</span><input name="seuilSolde" type="number" min="0" step="0.01" [(ngModel)]="seuilSolde" placeholder="Montant en €"></label>
+    <button class="button button-quiet" type="submit" [disabled]="!seuilSolde || loading()">Filtrer</button>
+    @if (filtreActif()) { <button class="text-action" type="button" (click)="chargerComptes()">Effacer le filtre</button> }
+  </form>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Compte</th><th>Client</th><th>Type</th><th>Solde</th><th>Statut</th><th>Agence</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td class="empty-state" colspan="7">Chargement des comptes…</td></tr>
+        } @else {
+          @for (compte of comptes(); track compte.id ?? compte.numero) {
+            <tr app-compte-ligne [compte]="compte" (supprime)="supprimer($event)"></tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="7">Aucun compte disponible pour le moment.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+<section class="form-page">
+  <a class="back-link" routerLink="/prets">← Retour aux prêts</a>
+  <div class="page-heading form-heading"><div><p class="eyebrow">FINANCEMENT</p><h1>{{ isEdit ? 'Modifier le prêt' : 'Nouveau prêt' }}</h1><p class="subtitle">Renseignez le montant, la durée et les bénéficiaires.</p></div></div>
+  @if (loading()) {
+    <div class="panel empty-state">Chargement du prêt…</div>
+  } @else {
+    @if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+    <form class="panel form-panel" #formPret="ngForm" (ngSubmit)="enregistrer()">
+      <div class="panel-heading"><div><h2>Caractéristiques du prêt</h2><p>Les montants doivent respecter les conditions minimales.</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>Montant (€) *</span><input name="montant" type="number" [(ngModel)]="pret.montant" required min="1" step="0.01" #montant="ngModel">@if (montant.invalid && montant.touched) { <small class="field-error">Le montant minimum est de 1 €.</small> }</label>
+        <label class="field"><span>Durée (mois) *</span><input name="duree" type="number" [(ngModel)]="pret.duree" required min="1" step="1" #duree="ngModel">@if (duree.invalid && duree.touched) { <small class="field-error">La durée minimale est d’un mois.</small> }</label>
+        <label class="field"><span>Taux (%) *</span><input name="taux" type="number" [(ngModel)]="pret.taux" required min="0" step="0.01" #taux="ngModel">@if (taux.invalid && taux.touched) { <small class="field-error">Le taux doit être positif ou nul.</small> }</label>
+        <label class="field"><span>Statut *</span><select name="statut" [(ngModel)]="pret.statut" required>@for (statut of ['EN_ATTENTE', 'VALIDE', 'REFUSE']; track statut) { <option [ngValue]="statut">{{ statut }}</option> }</select></label>
+        <label class="field"><span>Client</span><select name="client" [(ngModel)]="pret.client" [compareWith]="compareClients"><option [ngValue]="null">Aucun client</option>@for (client of clients(); track client.id) { <option [ngValue]="client">{{ client.prenom }} {{ client.nom }}</option> }</select></label>
+        <label class="field"><span>Employé</span><select name="employe" [(ngModel)]="pret.employe" [compareWith]="compareEmployes"><option [ngValue]="null">Aucun employé</option>@for (employe of employes(); track employe.id) { <option [ngValue]="employe">{{ employe.nom }}</option> }</select></label>
+      </div>
+      @if (!isEdit) { <p class="form-note">Toute nouvelle demande est créée avec le statut « EN_ATTENTE ».</p> }
+      <div class="form-actions"><a class="button button-quiet" routerLink="/prets">Annuler</a><button class="button button-primary" type="submit" [disabled]="formPret.invalid || saving()">{{ saving() ? 'Enregistrement…' : (isEdit ? 'Enregistrer' : 'Créer le prêt') }}</button></div>
+    </form>
+  }
+</section>

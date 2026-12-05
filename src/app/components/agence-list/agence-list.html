@@ -1,0 +1,26 @@
+<section class="page-heading">
+  <div><p class="eyebrow">RÉSEAU BANCAIRE</p><h1>Agences</h1><p class="subtitle">Gérez les coordonnées de vos agences.</p></div>
+  <a class="button button-primary" routerLink="/agences/nouveau">+ Nouvelle agence</a>
+</section>
+<div class="summary-strip"><span class="summary-icon">A</span><div><strong>{{ loading() ? '—' : agences().length }}</strong><span> {{ agences().length === 1 ? 'agence enregistrée' : 'agences enregistrées' }}</span></div></div>
+@if (succes()) { <p class="alert alert-success" role="status">{{ succes() }}</p> }
+@if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+<section class="panel">
+  <div class="panel-heading"><div><h2>Répertoire des agences</h2><p>Adresses et coordonnées téléphoniques</p></div><span class="count-pill">{{ loading() ? 'Chargement…' : agences().length + (agences().length === 1 ? ' agence' : ' agences') }}</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Nom</th><th>Adresse</th><th>Téléphone</th><th>Actions</th></tr></thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td class="empty-state" colspan="4">Chargement des agences…</td></tr>
+        } @else {
+          @for (agence of agences(); track agence.id ?? agence.nom) {
+            <tr><td><strong>{{ agence.nom }}</strong></td><td>{{ agence.adresse }}</td><td>{{ agence.telephone || '—' }}</td><td><div class="row-actions"><a class="text-action" [routerLink]="['/agences', agence.id, 'modifier']">Modifier</a><button class="text-action danger-action" type="button" (click)="supprimer(agence.id)" [disabled]="agence.id === undefined">Supprimer</button></div></td></tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="4">Aucune agence disponible.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

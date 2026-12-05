@@ -1,0 +1,24 @@
+<section class="form-page">
+  <a class="back-link" routerLink="/clients">← Retour aux clients</a>
+  <div class="page-heading form-heading"><div><p class="eyebrow">RELATION CLIENT</p><h1>{{ isEdit ? 'Modifier le client' : 'Nouveau client' }}</h1><p class="subtitle">Renseignez les coordonnées du client.</p></div></div>
+  @if (loading()) {
+    <div class="panel empty-state">Chargement du client…</div>
+  } @else {
+    @if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+    <form class="panel form-panel" #clientForm="ngForm" (ngSubmit)="enregistrer()">
+      <div class="panel-heading"><div><h2>Coordonnées</h2><p>Les champs marqués d’un astérisque sont obligatoires.</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>Prénom *</span><input name="prenom" [(ngModel)]="client.prenom" required #prenom="ngModel" placeholder="Prénom">
+          @if (prenom.invalid && prenom.touched) { <small class="field-error">Le prénom est obligatoire.</small> }
+        </label>
+        <label class="field"><span>Nom *</span><input name="nom" [(ngModel)]="client.nom" required #nom="ngModel" placeholder="Nom">
+          @if (nom.invalid && nom.touched) { <small class="field-error">Le nom est obligatoire.</small> }
+        </label>
+        <label class="field full-field"><span>Adresse e-mail *</span><input name="email" type="email" [(ngModel)]="client.email" required email #email="ngModel" placeholder="nom@exemple.fr">
+          @if (email.invalid && email.touched) { <small class="field-error">Saisissez une adresse e-mail valide.</small> }
+        </label>
+      </div>
+      <div class="form-actions"><a class="button button-quiet" routerLink="/clients">Annuler</a><button class="button button-primary" type="submit" [disabled]="clientForm.invalid || saving()">{{ saving() ? 'Enregistrement…' : (isEdit ? 'Enregistrer les modifications' : 'Créer le client') }}</button></div>
+    </form>
+  }
+</section>

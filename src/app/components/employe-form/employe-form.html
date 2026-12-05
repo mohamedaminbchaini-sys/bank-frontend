@@ -1,0 +1,19 @@
+<section class="form-page">
+  <a class="back-link" routerLink="/employes">← Retour aux employés</a>
+  <div class="page-heading form-heading"><div><p class="eyebrow">ÉQUIPE BANCAIRE</p><h1>{{ isEdit ? 'Modifier l’employé' : 'Nouvel employé' }}</h1><p class="subtitle">Renseignez les informations du membre du personnel.</p></div></div>
+  @if (loading()) {
+    <div class="panel empty-state">Chargement de l’employé…</div>
+  } @else {
+    @if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+    <form class="panel form-panel" #formEmploye="ngForm" (ngSubmit)="enregistrer()">
+      <div class="panel-heading"><div><h2>Informations professionnelles</h2><p>Tous les champs sont obligatoires.</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>Nom *</span><input name="nom" [(ngModel)]="employe.nom" required #nom="ngModel" placeholder="Nom complet">@if (nom.invalid && nom.touched) { <small class="field-error">Le nom est obligatoire.</small> }</label>
+        <label class="field"><span>Adresse e-mail *</span><input name="email" type="email" [(ngModel)]="employe.email" required email #email="ngModel" placeholder="nom@banque.fr">@if (email.invalid && email.touched) { <small class="field-error">Saisissez une adresse e-mail valide.</small> }</label>
+        <label class="field"><span>Poste *</span><input name="poste" [(ngModel)]="employe.poste" required #poste="ngModel" placeholder="Conseiller bancaire">@if (poste.invalid && poste.touched) { <small class="field-error">Le poste est obligatoire.</small> }</label>
+        <label class="field"><span>Agence</span><select name="agence" [(ngModel)]="employe.agence" [compareWith]="compareAgences"><option [ngValue]="null">Aucune agence</option>@for (agence of agences(); track agence.id) { <option [ngValue]="agence">{{ agence.nom }}</option> }</select></label>
+      </div>
+      <div class="form-actions"><a class="button button-quiet" routerLink="/employes">Annuler</a><button class="button button-primary" type="submit" [disabled]="formEmploye.invalid || saving()">{{ saving() ? 'Enregistrement…' : (isEdit ? 'Enregistrer' : 'Créer l’employé') }}</button></div>
+    </form>
+  }
+</section>

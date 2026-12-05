@@ -1,0 +1,18 @@
+<section class="form-page">
+  <a class="back-link" routerLink="/agences">← Retour aux agences</a>
+  <div class="page-heading form-heading"><div><p class="eyebrow">RÉSEAU BANCAIRE</p><h1>{{ isEdit ? 'Modifier l’agence' : 'Nouvelle agence' }}</h1><p class="subtitle">Renseignez les coordonnées de l’agence.</p></div></div>
+  @if (loading()) {
+    <div class="panel empty-state">Chargement de l’agence…</div>
+  } @else {
+    @if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+    <form class="panel form-panel" #formAgence="ngForm" (ngSubmit)="enregistrer()">
+      <div class="panel-heading"><div><h2>Coordonnées</h2><p>Le nom et l’adresse sont obligatoires.</p></div></div>
+      <div class="form-grid">
+        <label class="field"><span>Nom *</span><input name="nom" [(ngModel)]="agence.nom" required #nom="ngModel" placeholder="Nom de l’agence">@if (nom.invalid && nom.touched) { <small class="field-error">Le nom est obligatoire.</small> }</label>
+        <label class="field"><span>Adresse *</span><input name="adresse" [(ngModel)]="agence.adresse" required #adresse="ngModel" placeholder="Adresse complète">@if (adresse.invalid && adresse.touched) { <small class="field-error">L’adresse est obligatoire.</small> }</label>
+        <label class="field"><span>Téléphone</span><input name="telephone" [(ngModel)]="agence.telephone" pattern="^[0-9]{8,15}$" #telephone="ngModel" placeholder="8 à 15 chiffres">@if (telephone.invalid && telephone.touched) { <small class="field-error">Saisissez entre 8 et 15 chiffres.</small> }</label>
+      </div>
+      <div class="form-actions"><a class="button button-quiet" routerLink="/agences">Annuler</a><button class="button button-primary" type="submit" [disabled]="formAgence.invalid || saving()">{{ saving() ? 'Enregistrement…' : (isEdit ? 'Enregistrer' : 'Créer l’agence') }}</button></div>
+    </form>
+  }
+</section>

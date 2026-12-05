@@ -1,0 +1,24 @@
+<section class="page-heading">
+  <div><p class="eyebrow">FINANCEMENT</p><h1>Prêts</h1><p class="subtitle">Suivez les demandes et les contrats de prêt.</p></div>
+  <a class="button button-primary" routerLink="/prets/nouveau">+ Nouveau prêt</a>
+</section>
+<div class="summary-strip"><span class="summary-icon">P</span><div><strong>{{ loading() ? '—' : prets().length }}</strong><span> prêts enregistrés</span></div></div>
+@if (succes()) { <p class="alert alert-success" role="status">{{ succes() }}</p> }
+@if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+<section class="panel">
+  <div class="panel-heading"><div><h2>Portefeuille de prêts</h2><p>Montants, durée, taux et bénéficiaires</p></div><span class="count-pill">{{ loading() ? 'Chargement…' : prets().length + ' prêts' }}</span></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Client</th><th>Montant</th><th>Durée</th><th>Taux</th><th>Statut</th><th>Employé</th><th>Actions</th></tr></thead>
+    <tbody>
+      @if (loading()) {
+        <tr><td class="empty-state" colspan="7">Chargement des prêts…</td></tr>
+      } @else {
+        @for (pret of prets(); track pret.id ?? $index) {
+          <tr><td>{{ pret.client?.prenom }} {{ pret.client?.nom }}</td><td>{{ pret.montant | currency:'EUR':'symbol':'1.2-2':'fr-FR' }}</td><td>{{ pret.duree }} mois</td><td>{{ pret.taux }} %</td><td><span class="type-tag">{{ pret.statut | uppercase }}</span></td><td>{{ pret.employe?.nom || '—' }}</td><td><div class="row-actions"><a class="text-action" [routerLink]="['/prets', pret.id, 'modifier']">Modifier</a><button class="text-action danger-action" type="button" (click)="supprimer(pret.id)" [disabled]="pret.id === undefined">Supprimer</button></div></td></tr>
+        } @empty {
+          <tr><td class="empty-state" colspan="7">Aucun prêt disponible.</td></tr>
+        }
+      }
+    </tbody>
+  </table></div>
+</section>

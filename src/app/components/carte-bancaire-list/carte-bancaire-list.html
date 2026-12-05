@@ -1,0 +1,24 @@
+<section class="page-heading">
+  <div><p class="eyebrow">MOYENS DE PAIEMENT</p><h1>Cartes bancaires</h1><p class="subtitle">Gérez les cartes et leurs dates d’expiration.</p></div>
+  <a class="button button-primary" routerLink="/cartes/nouveau">+ Nouvelle carte</a>
+</section>
+<div class="summary-strip"><span class="summary-icon">CB</span><div><strong>{{ loading() ? '—' : cartes().length }}</strong><span> cartes enregistrées</span></div></div>
+@if (succes()) { <p class="alert alert-success" role="status">{{ succes() }}</p> }
+@if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+<section class="panel">
+  <div class="panel-heading"><div><h2>Cartes émises</h2><p>Numéro, expiration et compte associé</p></div><span class="count-pill">{{ loading() ? 'Chargement…' : cartes().length + ' cartes' }}</span></div>
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Numéro</th><th>Expiration</th><th>Statut</th><th>Compte</th><th>Actions</th></tr></thead>
+    <tbody>
+      @if (loading()) {
+        <tr><td class="empty-state" colspan="5">Chargement des cartes…</td></tr>
+      } @else {
+        @for (carte of cartes(); track carte.id ?? carte.numero) {
+          <tr [ngClass]="{ 'row-blocked': estExpiree(carte) }"><td><strong>{{ carte.numero }}</strong></td><td>{{ carte.expiration | date:'dd/MM/yyyy':'':'fr-FR' }}</td><td><span class="status-pill" [ngClass]="estExpiree(carte) ? 'status-blocked' : 'status-active'">{{ estExpiree(carte) ? 'Expirée' : carte.statut }}</span></td><td>{{ carte.compte?.numero || '—' }}</td><td><div class="row-actions"><a class="text-action" [routerLink]="['/cartes', carte.id, 'modifier']">Modifier</a><button class="text-action danger-action" type="button" (click)="supprimer(carte.id)" [disabled]="carte.id === undefined">Supprimer</button></div></td></tr>
+        } @empty {
+          <tr><td class="empty-state" colspan="5">Aucune carte bancaire disponible.</td></tr>
+        }
+      }
+    </tbody>
+  </table></div>
+</section>

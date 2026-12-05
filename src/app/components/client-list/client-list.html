@@ -1,0 +1,30 @@
+<section class="page-heading">
+  <div><p class="eyebrow">RELATION CLIENT</p><h1>Clients</h1><p class="subtitle">Consultez et gérez les clients de votre établissement.</p></div>
+  <a class="button button-primary" routerLink="/clients/nouveau">+ Nouveau client</a>
+</section>
+<div class="summary-strip"><span class="summary-icon client-icon">C</span><div><strong>{{ loading() ? '—' : clients().length }}</strong><span>{{ loading() ? ' Chargement des clients…' : clients().length === 1 ? ' client enregistré' : ' clients enregistrés' }}</span></div></div>
+@if (succes()) { <p class="alert alert-success" role="status">{{ succes() }}</p> }
+@if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+<section class="panel">
+  <div class="panel-heading"><div><h2>Répertoire clients</h2><p>Informations de contact de vos clients</p></div><span class="count-pill">{{ loading() ? 'Chargement…' : clients().length + (clients().length === 1 ? ' client' : ' clients') }}</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Nom complet</th><th>Adresse e-mail</th><th>Actions</th></tr></thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td class="empty-state" colspan="3">Chargement des clients…</td></tr>
+        } @else {
+          @for (client of clients(); track client.id ?? client.email) {
+            <tr>
+              <td><strong>{{ client.nom }} {{ client.prenom }}</strong></td>
+              <td>{{ client.email }}</td>
+              <td><div class="row-actions"><a class="text-action" [routerLink]="['/clients', client.id, 'modifier']">Modifier</a><button class="text-action danger-action" type="button" (click)="supprimer(client.id)" [disabled]="client.id === undefined">Supprimer</button></div></td>
+            </tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="3">Aucun client disponible pour le moment.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

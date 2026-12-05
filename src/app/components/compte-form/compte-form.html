@@ -1,0 +1,65 @@
+<section class="form-page">
+  <a class="back-link" routerLink="/comptes">← Retour aux comptes</a>
+  <div class="page-heading form-heading">
+    <div><p class="eyebrow">GESTION DES COMPTES</p><h1>{{ isEdit ? 'Modifier le compte' : 'Nouveau compte' }}</h1>
+      <p class="subtitle">{{ isEdit ? 'Mettez à jour les informations du compte.' : 'Renseignez les informations du nouveau compte.' }}</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="panel empty-state">Chargement du compte…</div>
+  } @else {
+    @if (erreur()) { <p class="alert alert-error" role="alert">{{ erreur() }}</p> }
+    <form class="panel form-panel" #compteForm="ngForm" (ngSubmit)="enregistrer()">
+      <div class="panel-heading"><div><h2>Informations du compte</h2><p>Les champs marqués d’un astérisque sont obligatoires.</p></div></div>
+      <div class="form-grid">
+        <label class="field">
+          <span>Numéro de compte *</span>
+          <input name="numero" [(ngModel)]="compte.numero" required minlength="3" #numero="ngModel" placeholder="Ex. ACC003">
+          @if (numero.invalid && numero.touched) {
+            <small class="field-error">@if (numero.errors?.['required']) { Le numéro est obligatoire. } @else { Le numéro doit contenir au moins 3 caractères. }</small>
+          }
+        </label>
+        <label class="field">
+          <span>Solde initial (€) *</span>
+          <input name="solde" type="number" [(ngModel)]="compte.solde" required min="0" step="0.01" #solde="ngModel">
+          @if (solde.invalid && solde.touched) {
+            <small class="field-error">@if (solde.errors?.['required']) { Le solde est obligatoire. } @else { Le solde doit être supérieur ou égal à 0. }</small>
+          }
+        </label>
+        <label class="field">
+          <span>Type de compte *</span>
+          <select name="type" [(ngModel)]="compte.type" required>
+            @for (type of types; track type) { <option [ngValue]="type">{{ type }}</option> }
+          </select>
+        </label>
+        <label class="field">
+          <span>Statut *</span>
+          <select name="statut" [(ngModel)]="compte.statut" required>
+            @for (statut of statuts; track statut) { <option [ngValue]="statut">{{ statut }}</option> }
+          </select>
+        </label>
+        <label class="field">
+          <span>Client</span>
+          <select name="client" [(ngModel)]="compte.client" [compareWith]="compareClients">
+            <option [ngValue]="null">Aucun client</option>
+            @for (client of clients(); track client.id) { <option [ngValue]="client">{{ client.prenom }} {{ client.nom }}</option> }
+          </select>
+        </label>
+        <label class="field">
+          <span>Agence</span>
+          <select name="agence" [(ngModel)]="compte.agence" [compareWith]="compareAgences">
+            <option [ngValue]="null">Aucune agence</option>
+            @for (agence of agences(); track agence.id) { <option [ngValue]="agence">{{ agence.nom }}</option> }
+          </select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <a class="button button-quiet" routerLink="/comptes">Annuler</a>
+        <button class="button button-primary" type="submit" [disabled]="compteForm.invalid || saving()">
+          {{ saving() ? 'Enregistrement…' : (isEdit ? 'Enregistrer les modifications' : 'Créer le compte') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
